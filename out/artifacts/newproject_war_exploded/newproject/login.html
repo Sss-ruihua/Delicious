@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<script src="js/jquery-3.3.1.js"></script>
+<!--登录-->
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<title>登录</title>
+		<link rel="stylesheet" type="text/css" href="css/public.css"/>
+		<link rel="stylesheet" type="text/css" href="css/login.css"/>
+	</head>
+	<script>
+		$(function (){
+			//用户名校验
+			function login_checkUsername() {
+			//1.获取用户名值
+			var username = $("#login_username").val();
+			//2.定义正则
+			var reg_username = /^\w{4,20}$/;
+			//3.判断，给出提示信息
+			var flag = reg_username.test(username);
+			if (flag) {
+				//用户名合法
+				$("#login_username").css("border", "");
+			} else {
+				//用户名非法,加一个红色边框
+				$("#login_username").css("border", "1px solid red");
+			}
+			return flag;
+			}
+			//密码校验
+			function login_checkPassword() {
+				//1.获取密码名值
+				var password = $("#login_password").val();
+				//2.定义正则
+				var reg_username = /^\w{6,20}$/;
+				//3.判断，给出提示信息
+				var flag = reg_username.test(password);
+				if(flag){
+					//密码合法
+					$("#login_password").css("border" , "");
+				}else{
+					//密码非法,加一个红色边框
+					$("#login_password").css("border" , "1px solid red");
+				}
+				return flag;
+			}
+			//登录表单信息提交
+			$("#btn_submit").click(function () {
+				if (login_checkUsername()&&login_checkPassword()){
+					//发送ajax请求
+					$.post("/loginServlet",$("#loginForm").serialize(),function (data){
+						//处理响应结果
+						if (data.flag){
+							//登录成功
+							location.href="index.html";
+						}else {
+							//登录失败
+							$("#errorMsg").html(data.errorMsg);
+						}
+					});
+				}
+				return false;
+			});
+			//离焦判断
+			$("#login_username").blur(login_checkUsername);
+			$("#login_password").blur(login_checkPassword);
+		});
+	</script>
+	<body>
+		<!-------------------login-------------------------->
+		<div class="login" >
+			<form id="loginForm"  action="/loginServlet" method="post"  >
+				<h1><a href="index.html"><img src="img/temp/logo.png"></a></h1>
+				<p></p>
+				<div id="errorMsg" class="msg-warn hide"><b></b>公共场所不建议自动登录，以防账号丢失</div>
+				<p><input type="text" 		id="login_username" name="username" value="" placeholder="昵称"></p>
+				<p><input type="password" 	id="login_password" name="password" value="" placeholder="密码"></p>
+				<p><input type="submit" id=""  value="登  录"></p>
+				<p class="txt"><a class="" href="reg.html">免费注册</a><a href="forget.html">忘记密码？</a></p>
+			</form>
+		</div>
+		
+	</body>
+</html>

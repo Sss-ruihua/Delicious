@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<!--地址管理-->
+<script type="text/javascript" src="js/jquery-3.3.1.js"></script>
+<html>
+<style>
+	.commentAvatarImage{
+		width:90px;
+		height:90px;
+		border-radius: 50%;	 /*relative value
+	-moz-border-radius: 50%;
+		-webkit-border-radius: 50%;
+		transition: linear 0.25s;
+		margin-left:25px;*/
+	}
+</style>
+<script type="text/javascript">
+	function check_name(){
+		var msg = $("#name").val();
+		if (msg==null||msg===""){
+			$("#name").css("border" , "1px solid red");
+			return false;
+		}else {
+			$("#name").css("border" , "");
+			return true;
+		}
+	}
+	function check_number(){
+		var msg = $("#phone_number").val();
+		if (msg.length<=5||msg.length>=12){
+			$("#phone_number").css("border" , "1px solid red");
+			return false;
+		}else {
+			$("#phone_number").css("border" , "");
+			return true;
+		}
+	}
+	function check_address(){
+		var msg = $("#more_address").val();
+		if (msg==null||msg===""){
+			$("#more_address").css("border" , "1px solid red");
+			return false;
+		}else {
+			$("#more_address").css("border" , "");
+			return true;
+		}
+	}
+	function check_code(){
+		var msg = $("#postal_code").val();
+		if (msg==null||msg===""){
+			$("#postal_code").css("border" , "1px solid red");
+			return false;
+		}else {
+			$("#postal_code").css("border" , "");
+			return true;
+		}
+	}
+	$(function () {
+		<!--地址三级联动引入-->
+		addressInit('cmbProvince', 'cmbCity', 'cmbArea');
+		//登录状态检查
+		$.post("/findUserServlet",{},function (data) {
+			if (data==null){
+				alert("请先登录！");
+				location.href="login.html";
+			}
+			var msg3 = "../"+data.imagepath;
+			$("#img1").attr("src",msg3);
+			var msg = data.username;
+			$("#username").val(msg);
+			$.post("/findAddressServlet",{"id":data.id},function (data) {
+				if (data==null)return;
+				//地址回显
+				for (let i = 0; i < data.length; i++) {
+					var name = data[i].name;
+					var number = data[i].phone_number;
+					var address = data[i].address;
+					var more_address = data[i].more_address;
+					var post_code = data[i].postal_code;
+					$("#get_address").append("\t\t\t\t\t\t<div id="+i+" class= 'dizhi'>\n" +
+							"\t\t\t\t\t\t\t<p >" + name + "</p>\n" +
+							"\t\t\t\t\t\t\t<p >" + number + "</p>\n" +
+							"\t\t\t\t\t\t\t<p >" + address + "</p>\n" +
+							"\t\t\t\t\t\t\t<p >" + more_address + "(" + post_code + ")" + "</p>\n" +
+							"\t\t\t\t\t\t</div>");
+				}
+			})
+		})
+
+		//编辑/保存地址
+		$("#address_submit").click(function () {
+			if ($("#choose").val()==="0"){
+				if (check_name()&&check_number()&&check_address()&&check_code()){
+					//提交表单
+					$.post("/saveAddressServlet",$("#address_From").serialize(),function (data) {
+						if (data.flag){
+							location.href = "address.html";
+						}else {
+							alert("地址保存异常");
+						}
+					})
+				}else {
+					alert("数据格式不正确");
+				}
+			}else {
+				if (check_name()&&check_number()&&check_address()&&check_code()){
+					//提交表单
+					$.post("/upAddressServlet",$("#address_From").serialize(),function (data) {
+						if (data.flag){
+							location.href = "address.html";
+						}else {
+							alert("地址保存异常");
+						}
+					})
+
+				}
+			}
+			return false;
+		})
+
+		//组件失焦验证
+		$("#name").blur(check_name);
+		$("#phone_number").blur(check_number);
+		$("#more_address").blur(check_address);
+		$("#postal_code" ).blur(check_code);
+	})
+</script>
+	<head lang="en">
+		<meta charset="utf-8" />
+		<title>淘淘家具</title>
+		<link rel="stylesheet" type="text/css" href="css/public.css"/>
+		<link rel="stylesheet" type="text/css" href="css/mygxin.css" />
+	</head>
+	<body>
+		<!------------------------------head------------------------------>
+		<div class="head ding">
+			<div class="wrapper clearfix">
+				<div class="clearfix" id="top">
+					<h1 class="fl"><a href="index.html"><img src="img/logo.png"/></a></h1>
+					<div class="fr clearfix" id="top1">
+						<p class="fl">
+							<a href="login.html" id="login">登录</a>
+							<a href="reg.html" id="reg">注册</a>
+						</p>
+						<form action="#" method="get" class="fl">
+							<input type="text" placeholder="搜索" />
+							<input type="button" />
+						</form>
+						<div class="btn fl clearfix">
+							<a href="mygxin.html"><img src="img/grzx.png"/></a>
+							<a href="#" class="er1"><img src="img/ewm.png"/></a>
+							<a href="cart.html"><img src="img/gwc.png"/></a>
+							<p><a href="#"><img src="img/smewm.png"/></a></p>
+						</div>
+					</div>
+				</div>
+				<ul class="clearfix" id="bott">
+					<li><a href="index.html">首页</a></li>
+					<li>
+						<a href="#">所有商品</a>
+						<div class="sList">
+							<div class="wrapper  clearfix">
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav1.jpg"/></dt>
+										<dd>浓情欧式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav2.jpg"/></dt>
+										<dd>浪漫美式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav3.jpg"/></dt>
+										<dd>雅致中式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav6.jpg"/></dt>
+										<dd>简约现代</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav7.jpg"/></dt>
+										<dd>创意装饰</dd>
+									</dl>
+								</a>
+							</div>
+						</div>
+					</li>
+					<li>
+						<a href="flowerDer.html">装饰摆件</a>
+						<div class="sList2">
+							<div class="clearfix">
+								<a href="proList.html">干花花艺</a>
+								<a href="vase_proList.html">花瓶花器</a>
+							</div>
+						</div>
+					</li>
+					<li>
+						<a href="decoration.html">布艺软饰</a>
+						<div class="sList2">
+							<div class="clearfix">
+								<a href="zbproList.html">桌布罩件</a>
+								<a href="bzproList.html">抱枕靠垫</a>
+							</div>
+						</div>
+					</li>
+					<li><a href="paint.html">墙式壁挂</a></li>
+					<li><a href="perfume.html">蜡艺香薰</a></li>
+					<li><a href="idea.html">创意家居</a></li>
+				</ul>
+			</div>
+		</div>
+		<!------------------------------idea------------------------------>
+		<div class="address mt">
+			<div class="wrapper clearfix">
+				<a href="index.html" class="fl">首页</a>
+				<span>/</span>
+				<a href="mygxin.html">个人中心</a>
+				<span>/</span>
+				<a href="address.html" class="on">地址管理</a>
+			</div>
+		</div>
+		
+		<!------------------------------Bott------------------------------>
+		<div class="Bott">
+			<div class="wrapper clearfix">
+				<div class="zuo fl">
+					<h3>
+						<a href="#"><img class="commentAvatarImage" alt="头像" id="img1" src="img/tx.png"/></a>
+						<p class="clearfix"><span class="fl">[羊羊羊]</span><span class="fr">[退出登录]</span></p>
+					</h3>
+					<div>
+						<h4>我的交易</h4>
+						<ul>
+							<li><a href="cart.html">我的购物车</a></li>
+							<li><a href="myorderq.html">我的订单</a></li>
+							<li><a href="myprod.html">评价晒单</a></li>
+						</ul>
+						<h4>个人中心</h4>
+						<ul>
+							<li><a href="mygxin.html">我的中心</a></li>
+							<li class="on"><a href="address.html">地址管理</a></li>
+						</ul>
+						<h4>账户管理</h4>
+						<ul>
+							<li><a href="mygrxx.html">个人信息</a></li>
+							<li><a href="remima.html">修改密码</a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="you fl">
+					<h2>收货地址</h2>
+					<div id="get_address" class="add">
+						<div>
+							<a href="#2" id="addxad"><img src="img/jia.png"/></a>
+							<span>添加新地址</span>
+						</div >
+		<!--			<div id="dizhi">
+						<p id="p_name"></p>
+						<p id="p_number"></p>
+						<p id="p_address"></p>
+						<p id="p_more_address"></p>
+						<input type="hidden" name="no" value="">
+						<p class="addp"><a href="#"  id="readd">修改</a><a href="#" id="deladd">删除</a></p>
+						</div>-->
+						</div>
+					</div>		
+				</div>
+			</div>
+		</div>
+		<!--编辑弹框-->
+		<!--遮罩-->
+		<div class="mask"></div>
+		<div class="adddz">
+			<form id="address_From" action="#" method="post">
+				<input type="text" id="name" name="name" placeholder="姓名" class="on" />
+				<input type="text" id="phone_number" name="phone_number" placeholder="手机号" />
+				<div class="city">
+					<select id="cmbProvince" name="cmbProvince"></select>
+					<select id="cmbCity" name="cmbCity"></select>
+					<select id="cmbArea" name="cmbArea"></select>
+					<select><option>淘淘配送</option><option>风雨无阻</option></select>
+				</div>
+				<textarea id="more_address" name="more_address" rows="" cols="" placeholder="详细地址"></textarea>
+				<input id="postal_code" name="postal_code" type="text" placeholder="邮政编码" />
+				<input type="hidden" id="username" name="username" value=""/>
+				<input type="hidden" id="choose"  name="username" value=""/>
+				<input type="hidden" id="aid"  name="aid" value=""/>
+				<div class="bc">
+					<input id="address_submit" type="button" value="完成">
+					<input type="button" value="取消" >
+				</div>
+			</form>
+		</div>
+		<div class="readd">
+			<form action="#" method="get">
+				<input type="text" id="get_name" name="get_name"  class="on" value="" />
+				<input type="text" id="get_phonenumber" name="get_phonenumber" value="" />
+				<div class="city">
+					<select id="cmbProvince1" name="cmbProvince1">
+
+					</select>
+					<select id="cmbCity1" name="cmbCity1"></select>
+						<option value="" id="old_City" name="cmbCity1" selected disabled hidden>请选择选项</option>
+					<select id="cmbArea1" name="cmbArea1"></select>
+						<option value="" id="old_Area" name="cmbArea1" selected disabled hidden>请选择选项</option>
+					<select><option>淘淘配送</option><option>风雨无阻</option></select>
+				</div>
+				<textarea name="old_more" id="more" rows="" cols="" placeholder="详细地址"></textarea>
+				<input type="text" id="old_code" name="code" placeholder="邮政编码" value=""/>
+				<div class="bc">
+					<input id="up_address_submit" type="button" value="完成">
+					<input type="button" value="取消" />
+				</div>
+			</form>
+		</div>
+		<!--返回顶部-->
+		<div class="gotop">
+			<a href="cart.html">
+			<dl>
+				<dt><img src="img/gt1.png"/></dt>
+				<dd>去购<br />物车</dd>
+			</dl>
+			</a>
+			<a href="#" class="dh">
+			<dl>
+				<dt><img src="img/gt2.png"/></dt>
+				<dd>联系<br />客服</dd>
+			</dl>
+			</a>
+			<a href="mygxin.html">
+			<dl>
+				<dt><img src="img/gt3.png"/></dt>
+				<dd>个人<br />中心</dd>
+			</dl>
+			</a>
+			<a href="#" class="toptop" style="display: none">
+			<dl>
+				<dt><img src="img/gt4.png"/></dt>
+				<dd>返回<br />顶部</dd>
+			</dl>
+			</a>
+			<p>400-800-8200</p>
+		</div>
+		
+		
+		<!--footer-->
+		<div class="footer">
+			<div class="top">
+				<div class="wrapper">
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot1.png"/></a>
+						<span class="fl">7天无理由退货</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot2.png"/></a>
+						<span class="fl">15天免费换货</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot3.png"/></a>
+						<span class="fl">满599包邮</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot4.png"/></a>
+						<span class="fl">手机特色服务</span>
+					</div>
+				</div>
+			</div>
+			<p class="dibu"><br />
+			</p>
+		</div>
+		<script src="js/jquery-1.12.4.min.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/public.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/user.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/Alladdress.js" type="text/javascript" charset="utf-8"></script>
+	</body>
+</html>

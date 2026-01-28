@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--找回密码-->
+<script src="js/jquery-3.3.1.js"></script>
+<html>
+<script>
+    //密码校验
+    function checkPassword() {
+        //1.获取密码名值
+        var password = $("#new_password").val();
+        //2.定义正则
+        var reg_username = /^\w{6,20}$/;
+        //3.判断，给出提示信息
+        var flag = reg_username.test(password);
+        if(flag){
+            //密码合法
+            $("#new_password").css("border" , "");
+        }else{
+            //密码非法,加一个红色边框
+            $("#new_password").css("border" , "1px solid red");
+        }
+        return flag;
+    }
+    //校验确认密码
+    function checkSure() {
+        //1.获取确认密码值
+        var password1 = $("#check_password").val();
+        //2.定义正则
+        var reg_password = /^\w{6,20}$/;
+        //3.判断，给出提示信息
+        var password2 = document.getElementById("check_password").value;
+        flag=(password1===password2 && reg_password.test(password1));
+        if(flag){
+            //密码合法
+            $("#check_password").css("border","");
+        }else{
+            //密码非法,加一个红色边框
+            $("#check_password").css("border","1px solid red");
+        }
+        return flag;
+    }
+    $(function (){
+      $("#but_submit").click(function () {
+          if (checkPassword()&&checkSure()){
+              $.get("/laterPasswordServlet",$("#From2").serialize(),function (data) {
+                  if (data.flag){
+                      alert("修改成功，前往登录->");
+                      location.href="login.html";
+                  }else {
+                      alert(data.errorMsg);
+                  }
+              })
+          }
+        return false;
+      })
+        $("#new_password").blur(checkPassword);
+        $("#check_password").blur(checkSure);
+    })
+</script>
+<head lang="en">
+    <meta charset="utf-8" />
+    <title>forget</title>
+    <link rel="stylesheet" type="text/css" href="css/public.css"/>
+    <link rel="stylesheet" type="text/css" href="css/proList.css" />
+    <link rel="stylesheet" type="text/css" href="css/forget.css" />
+</head>
+<body>
+<!----------------------------------------order------------------>
+<div class="order cart">
+    <!-----------------logo------------------->
+    <div class="logo">
+        <h1 class="wrapper clearfix">
+            <img class="fl" src="img/temp/logo.png">
+        </h1>
+    </div>
+    <div class="forCon">
+        <p>安全设置-找回密码</p>
+        <ul>
+            <li><span>01/</span>输入登录名</li>
+            <li><span>02/</span>验证信息</li>
+            <li class="on" ><span>03/</span>重置密码</li>
+        </ul>
+        <div class="formCon">
+            <!--步骤3-->
+            <form id="From2" action="#" method="post" class="">
+                <label>新密码 &nbsp;&nbsp;：</label><input id="new_password" name="new_password" type="text" value=""><br />
+                <label>确认密码：</label><input id="check_password" name="check_password" type="text" value=""><br />
+                <input type="hidden" id="choose" name="choose" value="2">
+                <input id="but_submit" type="button" value="完成">
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<script src="js/jquery-1.12.4.min.js" type="text/javascript" charset="utf-8"></script>
+<script src="js/public.js" type="text/javascript" charset="utf-8"></script>
+<script src="js/pro.js" type="text/javascript" charset="utf-8"></script>
+</body>
+</html>

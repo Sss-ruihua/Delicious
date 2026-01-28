@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<!--个人信息-->
+<script src="js/jquery-3.3.1.js"></script>
+<html>
+<style>
+	.commentAvatarImage{
+		width:90px;
+		height:90px;
+		border-radius: 50%;	 /*relative value
+	-moz-border-radius: 50%;
+		-webkit-border-radius: 50%;
+		transition: linear 0.25s;
+		margin-left:25px;*/
+	}
+</style>
+<script>
+	//生日初步校验方法
+	function change_checkBirthday(){
+		//1.获取生日
+		var birthday =  $("#change_birthday").val();
+		//2.定义正则
+		var reg_birthday = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/
+		//3.判断
+		var flag = reg_birthday.test(birthday);
+		if(flag){
+			//生日合法
+			$("#change_birthday").css("border","");
+		}else{
+			//生日非法,加一个红色边框
+			$("#change_birthday").css("border","1px solid red");
+		}
+		return flag;
+	}
+	//个人信息回显
+	$(function () {
+		$.post("/findUserServlet",{},function (data) {
+			//登录状态检查
+			if (data==null){
+				alert("请先登录！");
+				location.href="login.html";
+			}
+			var msg1 = "姓名："+data.username;
+			$("#div_username").html(msg1);
+			var msg2 = "生日："+data.birthday;
+			$("#div_birthday").html(msg2);
+			var msg3 = "性别："+data.gender;
+			$("#div_gender").html(msg3);
+			var msg4 = "../"+data.imagepath;
+			$("#img").attr("src",msg4);
+			$("#img1").attr("src",msg4);
+
+			/*隐藏域赋值*/
+			var old = data.username;
+			$("#old_username").val(old);
+			var img = data.username;
+			$("#img_username").val(img);
+			var path = data.imagepath ;
+			$("#img_path").val(path);
+		//用户名校验
+		//要求，用户名不能为其他用户的名称
+		function checkdouble(){
+			var username = $("#change_username").val();
+			if(username===data.username) {
+				//用户名未填写或填原名
+				$("#change_username").css("border" , "");
+				$("#username_error").html("");
+				return false ;
+			}
+			return true;
+		}
+
+		function change_checkUsername() {
+			//1.获取用户名值
+			var username = $("#change_username").val();
+			if (checkdouble()){
+				//2.定义正则
+				var reg_username = /^\w{4,20}$/;
+				//3.判断，给出提示信息
+				var flag = reg_username.test(username);
+				if(flag){
+					//发送异步请求，查询用户是否存在
+					$.post("/CheckUsernameServlet",{username:username},function (data){
+						if (data.flag){
+							//用户名合法
+							$("#change_username").css("border" , "");
+							return true;
+						}else {
+							//用户名非法,加一个红色边框
+							$("#change_username").css("border" , "1px solid red");
+							$("#username_error").html(data.errorMsg);
+							return false;
+						}
+					});
+				}else{
+					//用户名非法,加一个红色边框
+					$("#change_username").css("border" , "1px solid red");
+				}
+				return flag;
+			}else {
+				return true;
+			}
+		}
+
+		//修改用户信息提交
+		$("#change_user").submit(function () {
+			if (change_checkUsername()&&change_checkBirthday()){
+				$.post("/laterUserServlet",$(this).serialize(),function (data) {
+					if (data.flag){
+						//修改成功，重新加载页面
+						alert("修改成功！");
+						location.href="mygrxx.html";
+					}else {
+						//修改失败
+						alert(data.errorMsg);
+						location.href="mygrxx.html";
+					}
+				});
+			}
+			return false;
+		});
+		//离焦判断
+		$("#change_birthday").blur(change_checkBirthday);
+		$("#change_username").blur(change_checkUsername);
+		});
+	});
+</script>
+	<head lang="en">
+		<meta charset="utf-8" />
+		<title>个人信息</title>
+		<link rel="stylesheet" type="text/css" href="css/public.css"/>
+		<link rel="stylesheet" type="text/css" href="css/mygrxx.css" />
+	</head>
+	<body>
+		<!------------------------------head------------------------------>
+		<div class="head ding">
+			<div class="wrapper clearfix">
+				<div class="clearfix" id="top">
+					<h1 class="fl"><a href="index.html"><img src="img/logo.png"/></a></h1>
+					<div class="fr clearfix" id="top1">
+						<p class="fl">
+							<a href="#" id="login">登录</a>
+							<a href="#" id="reg">注册</a>
+						</p>
+						<form action="#" method="get" class="fl">
+							<input type="text" placeholder="搜索" />
+							<input type="button" />
+						</form>
+						<div class="btn fl clearfix">
+							<a href="mygxin.html"><img src="img/grzx.png"/></a>
+							<a href="#" class="er1"><img src="img/ewm.png"/></a>
+							<a href="cart.html"><img src="img/gwc.png"/></a>
+							<p><a href="#"><img src="img/smewm.png"/></a></p>
+						</div>
+					</div>
+				</div>
+				<ul class="clearfix" id="bott">
+					<li><a href="index.html">首页</a></li>
+					<li>
+						<a href="#">所有商品</a>
+						<div class="sList">
+							<div class="wrapper  clearfix">
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav1.jpg"/></dt>
+										<dd>浓情欧式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav2.jpg"/></dt>
+										<dd>浪漫美式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav3.jpg"/></dt>
+										<dd>雅致中式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav6.jpg"/></dt>
+										<dd>简约现代</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav7.jpg"/></dt>
+										<dd>创意装饰</dd>
+									</dl>
+								</a>
+							</div>
+						</div>
+					</li>
+					<li>
+						<a href="flowerDer.html">装饰摆件</a>
+						<div class="sList2">
+							<div class="clearfix">
+								<a href="proList.html">干花花艺</a>
+								<a href="vase_proList.html">花瓶花器</a>
+							</div>
+						</div>
+					</li>
+					<li>
+						<a href="decoration.html">布艺软饰</a>
+						<div class="sList2">
+							<div class="clearfix">
+								<a href="zbproList.html">桌布罩件</a>
+								<a href="bzproList.html">抱枕靠垫</a>
+							</div>
+						</div>
+					</li>
+					<li><a href="paint.html">墙式壁挂</a></li>
+					<li><a href="perfume.html">蜡艺香薰</a></li>
+					<li><a href="idea.html">创意家居</a></li>
+				</ul>
+			</div>
+		</div>
+		<!------------------------------idea------------------------------>
+		<div class="address mt">
+			<div class="wrapper clearfix">
+				<a href="index.html" class="fl">首页</a>
+				<span>/</span>
+				<a href="mygxin.html" class="on">个人信息</a>
+			</div>
+		</div>
+		<!------------------------------Bott------------------------------>
+		<div class="Bott">
+			<div class="wrapper clearfix">
+				<div class="zuo fl">
+					<h3>
+						<a href="#"><img class="commentAvatarImage" alt="头像" id="img1" src="img/tx.png"/></a>
+						<p class="clearfix"><span class="fl">[羊羊羊]</span><span class="fr">[退出登录]</span></p>
+					</h3>
+					<div>
+						<h4>我的交易</h4>
+						<ul>
+							<li><a href="cart.html">我的购物车</a></li>
+							<li><a href="myorderq.html">我的订单</a></li>
+							<li><a href="myprod.html">评价晒单</a></li>
+						</ul>
+						<h4>个人中心</h4>
+						<ul>
+							<li><a href="mygxin.html">我的中心</a></li>
+							<li><a href="address.html">地址管理</a></li>
+						</ul>
+						<h4>账户管理</h4>
+						<ul>
+							<li  class="on"><a href="mygrxx.html">个人信息</a></li>
+							<li><a href="remima.html">修改密码</a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="you fl">
+					<h2>个人信息</h2>
+					<div class="gxin">
+						<div class="tx"><a href="#"><img class="commentAvatarImage" alt="头像" id="img" src="img/tx.png"/><p id="avatar">修改头像</p></a></div>
+						<div class="xx">
+							<h3 class="clearfix"><strong class="fl">基础资料</strong><a href="#" class="fr" id="edit1">编辑</a></h3>
+							<div id="div_username">姓名：</div>
+							<div id="div_birthday">生日：</div>
+							<div id="div_gender">性别：</div>
+							<h3>高级设置</h3>
+							<!--<div><span class="fl">银行卡</span><a href="#" class="fr">管理</a></div>-->
+							<div><span class="fl">账号地区：中国</span><a href="#" class="fr" id="edit2">修改</a></div>
+						</div>
+					</div>			
+				</div>
+			</div>
+		</div>
+		<!--遮罩-->
+		<div class="mask"></div>
+		<!--编辑弹框-->
+		<div class="bj">
+			<div class="clearfix"><a href="#" class="fr gb"><img src="img/icon4.png"/></a></div>
+			<h3>编辑基础资料</h3>
+			<form id="change_user" action="#" method="post">
+
+				<p><label>姓名：</label><input id="change_username" type="text"  name="username" placeholder="4-20位英文" /></p>
+				<p><label>生日：</label><input id="change_birthday" type="text"  name="birthday" placeholder="格式：xxxx-xx-xx" /></p>
+				<p>
+					<label>性别：</label>
+					<span><input id="contactChoice1" name="gender" value="男" type="radio" checked />
+							<label for="contactChoice1">男</label></span>
+					<span><input id="contactChoice2" name="gender" value="女" type="radio"   />
+							<label for="contactChoice2">女</label></span>
+				</p>
+				<!--旧名字隐藏域-->
+				<input type="hidden" id = "old_username" name = "old_username" value >
+				<div class="bc">
+					<input type="submit" value="保存"  />
+					<input type="button" value="取消" />
+					<span id="username_error"></span>
+
+				</div>
+			</form>
+		</div>
+		<!--高级设置修改-->
+		<div class="xg">
+			<div class="clearfix"><a href="#" class="fr gb"><img src="img/icon4.png"/></a></div>
+			<h3>切换账号地区</h3>
+			<form action="#" method="get">
+				<p><label>姓名：</label><input type="text"  value="六六六" /></p>
+				<div class="bc">
+					<input type="button" value="保存" />
+					<input type="button" value="取消" />
+				</div>
+			</form>
+		</div>
+		<!--修改头像-->
+		<div class="avatar">
+			<div class="clearfix"><a href="#" class="fr gb"><img src="img/icon4.png"/></a></div>
+			<h3>修改头像</h3>
+			<form id="alter_img_from" enctype="multipart/form-data" action="/alterimgServlet" method="post">
+				<h4>请上传图片</h4>
+				<input type="file" id="upload_img" name="img" accept="image/jpeg,image/jpg,image/png" />
+				<p>jpg或png，大小不超过2M</p>
+				<input type="submit" value="提交"  />
+				<!--用户id隐藏域-->
+				<input id="img_username" type="hidden" name="username" value="" >
+				<!--用户旧头像路径隐藏域-->
+				<input id="img_path" type="hidden" name="path" value="" >
+			</form>
+		</div>
+		<!--返回顶部-->
+		<div class="gotop">
+			<a href="cart.html">
+			<dl>
+				<dt><img src="img/gt1.png"/></dt>
+				<dd>去购<br />物车</dd>
+			</dl>
+			</a>
+			<a href="#" class="dh">
+			<dl>
+				<dt><img src="img/gt2.png"/></dt>
+				<dd>联系<br />客服</dd>
+			</dl>
+			</a>
+			<a href="mygxin.html">
+			<dl>
+				<dt><img src="img/gt3.png"/></dt>
+				<dd>个人<br />中心</dd>
+			</dl>
+			</a>
+			<a href="#" class="toptop" style="display: none">
+			<dl>
+				<dt><img src="img/gt4.png"/></dt>
+				<dd>返回<br />顶部</dd>
+			</dl>
+			</a>
+			<p>400-800-8200</p>
+		</div>
+		<!--footer-->
+		<div class="footer">
+			<div class="top">
+				<div class="wrapper">
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot1.png"/></a>
+						<span class="fl">7天无理由退货</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot2.png"/></a>
+						<span class="fl">15天免费换货</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot3.png"/></a>
+						<span class="fl">满599包邮</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot4.png"/></a>
+						<span class="fl">手机特色服务</span>
+					</div>
+				</div>
+			</div>
+			<p class="dibu"><br />
+			</p>
+		</div>
+		<script src="js/jquery-1.12.4.min.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/public.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/user.js" type="text/javascript" charset="utf-8"></script>
+	</body>
+</html>

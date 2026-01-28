@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<!--找回密码-->
+<script src="js/jquery-3.3.1.js"></script>
+<html>
+<script>
+	$(function () {
+
+		$.post("/findUserServlet",{},function (data) {
+			//登录状态检查
+			if (data==null){
+				alert("请先登录！");
+				location.href="login.html";
+			}
+			var username2 = data.username;
+			var email = data.email;
+			$("#email_show").html(email);
+			$(".next").click(function(){
+				if (checkUsername()){
+					$.post("/sendEmailServlet",$("#From1").serialize(),function (data) {
+						if (data.flag){
+							alert("邮件发送成功，请去邮箱验证！")
+							$(".two").show();
+							$(".one").hide();
+							$(".forCon ul li").eq(1).addClass("on").siblings("li").removeClass("on");
+						}else {
+							alert(data.errorMsg);
+							$("#ck").prop("src","/checkCode?"+new Date().getTime());
+							return false;
+						}
+					})
+				}
+				return false;
+			})
+			//用户名校验
+			function checkUsername() {
+				//1.获取用户名值
+				var username1 = $("#username1").val();
+				//2.定义正则
+				var reg_username = /^\w{4,20}$/;
+				//3.判断，给出提示信息
+				var flag = reg_username.test(username1);
+				if(flag&&username1===username2){
+					//用户名合法
+					$("#username1").css("border" , "");
+				}else{
+					//用户名非法,加一个红色边框
+					$("#username1").css("border" , "1px solid red");
+				}
+				return (flag&&username1===username2);
+			}
+			$("#username1").blur(checkUsername);
+		})
+	})
+
+	function changeCheckCode(img){
+		img.src="/checkCode?"+new Date().getTime();
+	}
+
+</script>
+	<head lang="en">
+		<meta charset="utf-8" />
+		<title>forget</title>
+		<link rel="stylesheet" type="text/css" href="css/public.css"/>
+		<link rel="stylesheet" type="text/css" href="css/proList.css" />
+		<link rel="stylesheet" type="text/css" href="css/forget.css" />
+	</head>
+	<body>
+		<!----------------------------------------order------------------>
+		<div class="order cart">
+			<!-----------------logo------------------->
+			<div class="logo">
+				<h1 class="wrapper clearfix">
+					<a href="index.html"><img class="fl" src="img/temp/logo.png"></a>
+				</h1>
+			</div>
+			<div class="forCon">
+				<p>安全设置-找回密码</p>
+				<ul>
+					<li class="on"><span>01/</span>输入登录名</li>
+					<li><span>02/</span>验证信息</li>
+					<li><span>03/</span>重置密码</li>
+				</ul>
+				<div class="formCon">
+					<!--步骤1-->
+					<form id="From1" action="#" method="post" class="one">
+						<input id="username1" type="text" name="username" value="" placeholder="昵称"><label>请输入昵称</label><br />
+						<input id="check" class="code" type="text" name="check" value="" placeholder="验证码"><label>请输入验证码</label><br />
+						<img src="/checkCode" id="ck" onclick="changeCheckCode(this)"><br>
+						<input type="hidden" name="choose" value="2" >
+						<input type="button" value="下一步" class="next">
+					</form>
+					<!--步骤2-->
+					<form action="#" method="post" class="two">
+						<p>电子邮箱：<span id="email_show">114081*****qq.com</span></p>
+						<p class="tip">验证邮件已发往你的电子邮箱，请点击邮件中的链接完成验证</p>
+						<input type="button" value="去邮箱验证" class="next1">
+					</form>
+					<input id="username" type="hidden" name="username" value="">
+					<!--步骤3-->
+					<form action="#" method="post" class="three">
+						<label>新密码：</label><input type="text" value=""><br />
+						<label>确认密码：</label><input type="text" value=""><br />
+						<input type="button" value="完成">
+					</form>
+				</div>
+			</div>
+		</div>
+		
+		<script src="js/jquery-1.12.4.min.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/public.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/pro.js" type="text/javascript" charset="utf-8"></script>
+	</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<!--个人信息之修改密码-->
+<script src="js/jquery-3.3.1.js"></script>
+<html>
+<script>
+	function choosep(){
+		$.post("/findUserServlet",{},function (data) {
+			var msg = data.username;
+			$("#username").val(msg);
+		});
+		$("#choose_password").show();
+		$("#choose_email").hide();
+	}
+	function choosee(){
+		$("#choose_email").show();
+		$("#choose_password").hide();
+	}
+	//密码校验
+	function old_checkPassword() {
+		//1.获取密码名值
+		var password = $("#old_password").val();
+		//2.定义正则
+		var reg_username = /^\w{6,20}$/;
+		//3.判断，给出提示信息
+		var flag = reg_username.test(password);
+		if(flag){
+			//密码合法
+			$("#old_password").css("border" , "");
+		}else{
+			//密码非法,加一个红色边框
+			$("#old_password").css("border" , "1px solid red");
+		}
+		return flag;
+	}
+	function new_checkPassword() {
+		//1.获取密码名值
+		var password = $("#new_password").val();
+		//2.定义正则
+		var reg_username = /^\w{6,20}$/;
+		//3.判断，给出提示信息
+		var flag = reg_username.test(password);
+		if(flag){
+			//密码合法
+			$("#new_password").css("border" , "");
+		}else{
+			//密码非法,加一个红色边框
+			$("#new_password").css("border" , "1px solid red");
+		}
+		return flag;
+	}
+	function check_checkPassword() {
+		//1.获取密码名值
+		var password1 = $("#check_password").val();
+		var password2 = $("#new_password").val();
+		//2.定义正则
+		var reg_username = /^\w{6,20}$/;
+		//3.判断，给出提示信息
+		var flag = reg_username.test(password1);
+		if(flag&&password1===password2){
+			//密码合法
+			$("#check_password").css("border" , "");
+		}else{
+			//密码非法,加一个红色边框
+			$("#check_password").css("border" , "1px solid red");
+		}
+		return flag&&password1===password2;
+	}
+	function not_null() {
+		//验证码非空
+		var checkcode = $("#check").val();
+		if (checkcode==null||checkcode===""){
+			$("#check").css("border" , "1px solid red");
+			return false;
+		}else {
+			$("#check").css("border" , "");
+			return true;
+		}
+	}
+	$(function () {
+
+		$("#choose_email").hide();
+		$("#choose_password").hide();
+
+		$("#eamil_submit").click(function (){
+			location.href="forget.html";
+			return false;
+		})
+		$("#password_submit").click(function (){
+			if (old_checkPassword()&&new_checkPassword()&&check_checkPassword()&&not_null()){
+				$.post("/laterPasswordServlet",$("#laterpassword_From").serialize(),function (data) {
+					//提交数据 选择验证方式/新旧密码/验证码/用户名
+					if (data.flag){
+						alert("修改成功,立即前往登录->");
+						location.href="index.html";
+					}else {
+						alert(data.errorMsg);
+						if (data.errorMsg==="验证码错误！"){
+							$("#ck").prop("src","/checkCode?"+new Date().getTime());
+						}
+					}
+				})
+			}
+			return false;
+		})
+		$("#old_password").blur(old_checkPassword);
+		$("#new_password").blur(new_checkPassword);
+		$("#check_password").blur(check_checkPassword);
+		$("#check").blur(not_null);
+	})
+</script>
+	<head lang="en">
+		<meta charset="utf-8" />
+		<title>个人信息</title>
+		<link rel="stylesheet" type="text/css" href="css/public.css"/>
+		<link rel="stylesheet" type="text/css" href="css/mygrxx.css" />
+	</head>
+	<body>
+		<!------------------------------head------------------------------>
+		<div class="head ding">
+			<div class="wrapper clearfix">
+				<div class="clearfix" id="top">
+					<h1 class="fl"><a href="index.html"><img src="img/logo.png"/></a></h1>
+					<div class="fr clearfix" id="top1">
+						<p class="fl">
+							<a href="#" id="login">登录</a>
+							<a href="#" id="reg">注册</a>
+						</p>
+						<form action="#" method="get" class="fl">
+							<input type="text" placeholder="搜索" />
+							<input type="button" />
+						</form>
+						<div class="btn fl clearfix">
+							<a href="mygxin.html"><img src="img/grzx.png"/></a>
+							<a href="#" class="er1"><img src="img/ewm.png"/></a>
+							<a href="cart.html"><img src="img/gwc.png"/></a>
+							<p><a href="#"><img src="img/smewm.png"/></a></p>
+						</div>
+					</div>
+				</div>
+				<ul class="clearfix" id="bott">
+					<li><a href="index.html">首页</a></li>
+					<li>
+						<a href="#">所有商品</a>
+						<div class="sList">
+							<div class="wrapper  clearfix">
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav1.jpg"/></dt>
+										<dd>浓情欧式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav2.jpg"/></dt>
+										<dd>浪漫美式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav3.jpg"/></dt>
+										<dd>雅致中式</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav6.jpg"/></dt>
+										<dd>简约现代</dd>
+									</dl>
+								</a>
+								<a href="paint.html">
+									<dl>
+										<dt><img src="img/nav7.jpg"/></dt>
+										<dd>创意装饰</dd>
+									</dl>
+								</a>
+							</div>
+						</div>
+					</li>
+					<li>
+						<a href="flowerDer.html">装饰摆件</a>
+						<div class="sList2">
+							<div class="clearfix">
+								<a href="proList.html">干花花艺</a>
+								<a href="vase_proList.html">花瓶花器</a>
+							</div>
+						</div>
+					</li>
+					<li>
+						<a href="decoration.html">布艺软饰</a>
+						<div class="sList2">
+							<div class="clearfix">
+								<a href="zbproList.html">桌布罩件</a>
+								<a href="bzproList.html">抱枕靠垫</a>
+							</div>
+						</div>
+					</li>
+					<li><a href="paint.html">墙式壁挂</a></li>
+					<li><a href="perfume.html">蜡艺香薰</a></li>
+					<li><a href="idea.html">创意家居</a></li>
+				</ul>
+			</div>
+		</div>
+		<!------------------------------idea------------------------------>
+		<div class="address mt">
+			<div class="wrapper clearfix">
+				<a href="index.html" class="fl">首页</a>
+				<span>/</span>
+				<a href="mygxin.html" class="on">个人信息</a>
+			</div>
+		</div>
+		
+		<!------------------------------Bott------------------------------>
+		<div class="Bott">
+			<div class="wrapper clearfix">
+				<div class="zuo fl">
+					<h3>
+						<a href="#"><img src="img/tx.png"/></a>
+						<p class="clearfix"><span class="fl">[羊羊羊]</span><span class="fr">[退出登录]</span></p>
+					</h3>
+					<div>
+						<h4>我的交易</h4>
+						<ul>
+							<li><a href="cart.html">我的购物车</a></li>
+							<li><a href="myorderq.html">我的订单</a></li>
+							<li><a href="myprod.html">评价晒单</a></li>
+						</ul>
+						<h4>个人中心</h4>
+						<ul>
+							<li><a href="mygxin.html">我的中心</a></li>
+							<li><a href="address.html">地址管理</a></li>
+						</ul>
+						<h4>账户管理</h4>
+						<ul>
+							<li><a href="mygrxx.html">个人信息</a></li>
+							<li  class="on"><a href="remima.html">修改密码</a></li>
+						</ul>
+					</div>
+				</div>
+				<div class="you fl">
+					<h2>修改密码</h2>
+					<form id="laterpassword_From" action="#" method="get" class="remima">
+						<p><span>选择验证身份方式：</span><input id="choose1" type="radio" name="radio"  value="password" onclick="choosep()"/>
+														<label for="choose1" >密码验证</label>
+							 							<input id="choose2" type="radio" name="radio"  value="email" onclick="choosee()" />
+														<label for="choose2" >邮箱验证</label> </p>
+						<div id="choose_password">
+							<p><span>原密码：</span><input id="old_password" name="old_password" type="password" value="" /></p>
+							<p class="op">输入原密码</p>
+							<p><span>新密码：</span><input id="new_password" name="new_password" type="password" value=""/></p>
+							<p class="op">6-20 个字符，请使用字母、数字或符号组合，避免使用纯数字、纯字母、纯符号</p>
+							<p><span>重复新密码：</span><input id="check_password" name="check_password" type="password" value="" /></p>
+							<p class="op">请再次输入密码</p>
+							<p><span>验证码：</span><input id="check" class="code" type="text" name="check" value="" ><img id="ck" src="/checkCode" onclick="changeCheckCode(this) ">
+								<script type="text/javascript">
+									//图片点击事件
+									function changeCheckCode(img){
+										img.src="/checkCode?"+new Date().getTime();
+									}
+								</script>
+							</p>
+							<p class="op">按右图输入验证码，注意区分大小写</p>
+							<input type="hidden" name="choose" value="1" >
+							<input type="hidden" id="username" name="username" value="" >
+							<input type="submit" id="password_submit" value="提交" />
+						</div>
+						<div id="choose_email">
+							<input id="eamil_submit" type="submit" value="进入验证" />
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+		
+		<!--返回顶部-->
+		<div class="gotop">
+			<a href="cart.html">
+			<dl>
+				<dt><img src="img/gt1.png"/></dt>
+				<dd>去购<br />物车</dd>
+			</dl>
+			</a>
+			<a href="#" class="dh">
+			<dl>
+				<dt><img src="img/gt2.png"/></dt>
+				<dd>联系<br />客服</dd>
+			</dl>
+			</a>
+			<a href="mygxin.html">
+			<dl>
+				<dt><img src="img/gt3.png"/></dt>
+				<dd>个人<br />中心</dd>
+			</dl>
+			</a>
+			<a href="#" class="toptop" style="display: none">
+			<dl>
+				<dt><img src="img/gt4.png"/></dt>
+				<dd>返回<br />顶部</dd>
+			</dl>
+			</a>
+			<p>400-800-8200</p>
+		</div>
+		<!--footer-->
+		<div class="footer">
+			<div class="top">
+				<div class="wrapper">
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot1.png"/></a>
+						<span class="fl">7天无理由退货</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot2.png"/></a>
+						<span class="fl">15天免费换货</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot3.png"/></a>
+						<span class="fl">满599包邮</span>
+					</div>
+					<div class="clearfix">
+						<a href="#2" class="fl"><img src="img/foot4.png"/></a>
+						<span class="fl">手机特色服务</span>
+					</div>
+				</div>
+			</div>
+			<p class="dibu"><br />
+			</p>
+		</div>
+		<script src="js/jquery-1.12.4.min.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/public.js" type="text/javascript" charset="utf-8"></script>
+		<script src="js/user.js" type="text/javascript" charset="utf-8"></script>
+	</body>
+</html>

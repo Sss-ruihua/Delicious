@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebContextManager">
+    <option name="state">
+      <map>
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/alipay.trade.page.pay.jsp" value="file://$PROJECT_DIR$/src/main/webapp" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/newproject/forgetthree.html" value="file://$PROJECT_DIR$/src/main/webapp/newproject" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/newproject/index.html" value="file://$PROJECT_DIR$/src/main/webapp/newproject" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/newproject/index.jsp" value="file://$PROJECT_DIR$/src/main/webapp/newproject" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/newproject/mygrxx.html" value="file://$PROJECT_DIR$/src/main/webapp/newproject" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/newproject/mygxin.html" value="file://$PROJECT_DIR$/src/main/webapp/newproject" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/newproject/search.html" value="file://$PROJECT_DIR$/src/main/webapp/newproject" />
+      </map>
+    </option>
+  </component>
+</project>
